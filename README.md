@@ -26,7 +26,9 @@ Works with Filament 5.11+, Laravel 11.28+, PHP 8.3–8.5, and SQLite, MySQL, Mar
   - [Tools](#tools)
   - [Colors](#colors)
   - [Sizes](#sizes)
+  - [Flip](#flip)
   - [Form values in text](#form-values-in-text)
+  - [Stamp](#stamp)
   - [Logos and stamps](#logos-and-stamps)
   - [Fonts](#fonts)
   - [Templates](#templates)
@@ -173,7 +175,23 @@ How people use it:
 
 ## Settings
 
+### Selecting several items
+
+Enable this for each field that needs it:
+
+```php
+FileUpload::make('gallery')->painter(fn (Painter $painter) => $painter->multiSelect())
+```
+
+With the Select tool, Shift-click to add or remove items, or Shift-drag an empty area to select items fully inside the rectangle. Hidden and locked items are excluded. On touch screens, press **Select several** in the properties strip while nothing is selected, then tap items or drag a rectangle. Escape or changing tools turns this mode off. Use two fingers, Space-drag or the middle mouse button to move the view while this mode is on.
+
+Drag any selected item to move the selection, including the tips of callouts. Arrow keys nudge it (Shift for a larger step); Ctrl/Cmd+D or Duplicate copies it; Delete or Backspace removes it. Each action takes one undo step. Ctrl/Cmd+A selects all visible, unlocked items. Escape clears the selection. Shift-click also works in the layer list.
+
+When two or more items are selected, the strip offers six alignment buttons based on their outer bounds. With three or more, it also offers equal spacing between their centers, keeping the two end items fixed. Resize and rotation handles are hidden, and size, rotation and color cannot be changed together. Fields without `multiSelect()` continue to select one item at a time.
+
 ### Tools
+
+The optional `polygon` tool (`->tools([..., 'polygon'])`) draws a closed outline with the current stroke and fill. Click to add corners; click the first corner, double-click or press Enter to finish. Backspace removes a corner and Esc cancels. Switching tools finishes shapes with at least three corners. Drag its four corner handles to resize uniformly. Including it also enables polygon shapes for Blur.
 
 ```php
 $painter->tools(['pen', 'arrow', 'text', 'redact']);
@@ -182,8 +200,31 @@ $painter->tools(['pen', 'arrow', 'text', 'redact']);
 `select` is always there. The others: `pen`, `highlighter`, `line`, `arrow`, `rect`, `ellipse`, `text`, `marker` (numbers),
 `image`, `redact` (blur) and `crop`. Without `tools()`, all of them are offered. Unknown names are ignored.
 
+The optional `callout` tool joins a text box to the spot it points at. It is offered only when you list it:
+
+```php
+$painter->tools([...Painter::TOOLS, 'callout']);
+```
+
+Press on the spot, drag to where the text should go, then type. Clicking without dragging places the box above and to the right. Moving the box keeps the spot fixed; drag the dot to change it. Callouts use the same text styles, form values and editing controls as text, with a box by default. They are kept with the other layers when you reopen the picture or save a template.
+
+The optional `adjust` tool is offered only when you list it:
+
+```php
+$painter->tools([...Painter::TOOLS, 'adjust']);
+```
+
+Adjust changes brightness, contrast, colors or black and white for the selected image. Otherwise it uses the opened photo,
+or the bottom image if there is no opened photo. Images locked by a template cannot be adjusted. Drawings on top keep their colors.
+The result is burned into the saved image. Fields that keep layers let you change or reset the adjustments when you reopen it.
+Moving the sliders can be a little slow on large photos.
+
 Line widths and text sizes follow the size of the picture: **M** is a comfortable thickness on a 800 px screenshot and on a
 4000 px photo alike.
+
+Lines, arrows, rectangles and ellipses can use dashed or dotted outlines and a shadow from the bar above the picture.
+Arrows can have a head at both ends. New items keep the last choice; the default is solid lines, one arrowhead and no shadow.
+Shadows do not affect hit testing and are burned into the saved image.
 
 ### Colors
 
@@ -203,6 +244,19 @@ Used in two places: the sizes offered for a **new picture**, and the shapes offe
 size makes the picture exactly that size (a 1600 × 1200 photo cropped to *Banner* becomes 1200 × 630). Without `sizes()`, five
 common sizes are offered.
 
+### Flip
+
+The Crop bar offers **Flip left to right** and **Flip upside down** beside Rotate. They mirror the photo and everything drawn on it. Text changes position and rotation but stays readable. Each flip can be undone with Undo.
+
+The buttons appear by default. Pass `false` to hide them for a field:
+
+```php
+FileUpload::make('photo')
+    ->painter(fn (Painter $painter) => $painter->flip(false))
+```
+
+`flip(bool|Closure $condition = true)` accepts a boolean or a closure evaluated for the field.
+
 ### Form values in text
 
 ```php
@@ -220,6 +274,24 @@ update it — nobody retypes anything. The text tool shows an *Insert a form val
   include what was typed but not saved yet.
 - `values()` takes fixed values (or a closure). They are evaluated when the page is rendered.
 - A name without a value is left as it is (`{title}`), so a typo is visible instead of silently empty.
+
+### Stamp
+
+Burn the date and time, the user's name and form values into inspection, construction or insurance photos to keep evidence with the picture. The editor previews the stamp; Done writes it into the exported image. It is not a layer and is not included in templates.
+
+```php
+FileUpload::make('photo')->painter(fn (Painter $painter) => $painter
+    ->fields(['title'])
+    ->stamp('{date} {user} {title}', position: 'bottom-right'));
+```
+
+`stamp(text: '{date} {user}', position: 'bottom-right')` accepts strings or closures. Set `text` to `null` or an empty string to turn it off. Text is limited to 300 characters. The four positions are `top-left`, `top-right`, `bottom-left` and `bottom-right`; other values use `bottom-right`.
+
+- `{date}` is the time Done is pressed, in the panel's timezone, formatted as `YYYY-MM-DD HH:mm` (24 hours).
+- `{user}` is the logged-in user's Filament name, or empty when nobody is logged in.
+- Other names use the current `fields()` and `values()` values. Missing names become empty. Repeated spaces collapse and leading and trailing spaces are removed; line breaks are supported.
+
+With layers preserved, reopening and pressing Done redraws from the original picture and adds one stamp. With `reeditable(false)` or the flat output option, editing that same image again and pressing Done draws a new stamp over the old one already burned into it. The timestamp uses the browser's clock.
 
 ### Logos and stamps
 
@@ -321,6 +393,9 @@ Only the editing data is removed, never an uploaded picture. A picture whose lay
 
 ## Hiding parts of a picture
 
+Add `'polygon'` and `'redact'` to `->tools([...])` to show **Shape: Rectangle / Polygon** in the Blur controls. Choose Polygon, click around the area to hide, then click the first corner, double-click or press Enter to close it. Backspace removes the last corner; Esc cancels. This choice applies to the next shape. Polygon blurs can be moved, but have no resize handles. On Done, they merge with everything underneath into a new picture, removing the original pixels, just like rectangular blurs.
+
+
 ![The Blur tool: a mosaic over a number plate, with the choice of mosaic, blur or solid box](https://raw.githubusercontent.com/qalainau-labs/filament-warp-painter-docs/main/art/readme-blur.png)
 
 The **Blur** tool hides a rectangle with a mosaic, a blur or a solid box. Until Done is pressed, the area is an item like any
@@ -368,6 +443,8 @@ php artisan warp:assign-tenant "App\Models\Team" 1 --dry-run
 
 | Key | Does |
 | --- | --- |
+| Shift+click | Add or remove an item (`multiSelect()` fields only) |
+| Ctrl/Cmd+A | Select all visible, unlocked items (`multiSelect()` fields only) |
 | `V` `P` `H` `L` `A` `R` `O` `T` `N` `I` `B` `C` | Select, Pen, Highlighter, Line, Arrow, Rectangle, Ellipse (O), Text, Number, Image, Blur, Crop |
 | `Ctrl/Cmd+Z`, `Ctrl/Cmd+Shift+Z` | Undo, redo |
 | `Delete`, `Ctrl/Cmd+D` | Delete, duplicate the selected item |
@@ -418,6 +495,20 @@ includes:
 The extension reads the macros that are registered when Larastan boots your app, so it needs [Larastan](https://github.com/larastan/larastan) (plain PHPStan does not boot the app). It also covers the macros your own app adds to Filament components.
 
 The setting methods of the plugin class return the plugin, so `$panel->plugin(FilamentWarpPainterPlugin::make()->disk('public'))` passes analysis as it is (no “expects Filament\Contracts\Plugin” error).
+
+## Troubleshooting
+
+### `php artisan warp:doctor`
+
+If something does not work after installing or updating, run:
+
+```bash
+php artisan warp:doctor
+```
+
+It checks every Warp plugin in your app at once and changes nothing: the installed versions and whether Filament and Livewire meet each plugin's minimum, whether `php artisan filament:assets` was run after the last update, whether all Warp migrations have run, saved rows that a tenant panel cannot see, and the queue (the `sync` driver, failed Warp jobs). It exits with code 1 when it finds an error, so you can also run it after a deploy. Add `--json` for a machine-readable report. `php artisan about` also shows a short "Warp" section (versions and assets).
+
+When you contact support, please paste the output.
 
 ## Support
 

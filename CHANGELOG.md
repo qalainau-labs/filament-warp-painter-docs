@@ -4,6 +4,25 @@ All notable changes to `qalainau/filament-warp-painter` are documented here.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-05
+
+### Added
+
+- ->multiSelect(): Shift-click or Shift-drag (or the Select several button on touch screens) to select several items, then move, nudge, duplicate, delete, line up or space them out together. Without it, the editor still selects one item at a time.
+
+- New polygon tool, added with ->tools([..., 'polygon']): click corners to outline a slanted sign, a person or a number plate. With it, Blur can also hide a polygon instead of a rectangle, and still merges it into the picture on Done.
+
+- New callout tool, added with ->tools([..., 'callout']): a text box joined by a line to the spot it points at. Moving the box keeps the spot; drag the dot to change it.
+
+- ->stamp('{date} {user} {title}', position: 'bottom-right') writes the date and time, the user's name and form values into a corner of the picture each time Done is pressed. The editor shows where it will go. It is not a layer, so editing the picture again does not add a second one.
+
+- New adjust tool, added with ->tools([..., 'adjust']): brightness, contrast, colors and black and white for the photo or a selected image. Drawings on top keep their colors. It is not shown unless you list it.
+- Lines, arrows, rectangles and ellipses can be dashed or dotted and can cast a shadow, and an arrow can have a head at both ends. Pick them in the bar above the picture; new items keep the last choice.
+
+- Crop: Flip left to right and Flip upside down buttons next to Rotate. They mirror the photo and everything drawn on it; text stays readable. Hide them with ->flip(false).
+- `php artisan warp:doctor` checks the installed Warp plugins in one go without changing anything: versions, the Filament and Livewire minimums, assets that were not published with `php artisan filament:assets`, migrations that have not run, saved rows without a tenant, and the queue. `php artisan about` shows a short "Warp" section. With several Warp plugins installed there is still one command and one section.
+- Focus rings and selected states stay visible with Windows high contrast (forced colors) and the increase contrast setting: they are drawn with lines instead of colors and shadows only. Nothing changes for other users.
+
 ## [1.0.2] - 2026-11-22
 
 ### Fixed
