@@ -469,6 +469,7 @@ php artisan vendor:publish --tag=filament-warp-painter-translations
 - `->painter()` calls `imageEditor()` on the field and adds an `x-init` attribute through `extraAlpineAttributes()`. If you set `extraAlpineAttributes()` yourself, do it before `->painter()` or pass `merge: true`.
 - Painter needs the image preview of the upload field (it is on by default; `previewable(false)` hides the pencil button).
 - A disabled field shows no pencil and no New picture button.
+- Painter needs a connection: the editor and its save talk to the server. In a form that [Warp Offline](https://warpui.com/offline) shows without a connection, the photos can still be taken, but there is no pencil; Warp Offline says under the field that the photos can be drawn on once the device is back online.
 - Inside a `Repeater` or `Builder`, every item gets its own editor with the same settings.
 - Pictures are drawn in the browser, so text is rendered with the fonts of the device of the person pressing Done.
 - Files that are not PNG, JPEG, WebP, GIF or SVG pictures cannot be opened in the editor.

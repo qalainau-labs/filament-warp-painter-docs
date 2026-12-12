@@ -4,6 +4,13 @@ All notable changes to `qalainau/filament-warp-painter` are documented here.
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-13
+
+### Fixed
+
+- On a phone, the bar above the picture ran off the right edge: Blur's "Solid box" and the Duplicate, Lock and Delete buttons were hidden, and nothing showed that the bar could be scrolled. The bar now wraps onto more lines, and so does a field that is wider than the screen (the text Style row).
+- Pressing Done before a newly chosen photo had finished uploading (on a slow connection) left the original photo in Livewire's temporary upload folder for a day, outside the field, including anything you had blurred out. Done now waits for the upload to finish before it replaces the photo, so Filament deletes the original as usual.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added
