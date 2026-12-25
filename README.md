@@ -170,7 +170,7 @@ How people use it:
 
 - **Edit a picture:** upload it, then press the pencil button on its preview.
 - **Draw a new one:** press **New picture** under the field, pick a size (or a template).
-- **Done** puts the picture into the field. **Cancel** (or `Esc`) closes the editor; if something was changed, it asks first.
+- **Done** puts the picture into the field. **Cancel** (or `Esc`) closes the editor; if something was changed, it asks first. While a save is waiting for the server, **Cancel** stops waiting and returns to the picture; nothing is added to the field.
 - The form is saved with its own Save button, as always. Until then the picture is an ordinary pending upload.
 
 ## Settings
@@ -436,6 +436,7 @@ php artisan warp:assign-tenant "App\Models\Team" 1 --dry-run
 ## Security
 
 - The editor talks to the server with a token that is created when the field is rendered. It is encrypted, bound to the logged-in user and the tenant, and expires after 24 hours (reload the page to continue after that). What a user may do — keep layers, use templates, manage templates — is decided on the server when the field is rendered, not by the browser.
+- A picture can hold up to 2,000 items, a text up to 2,000 characters, a freehand line up to 20,000 points and a polygon up to 500 corners. The editor stops at these limits and says so; the server refuses a picture over them instead of cutting it.
 - Layers are stored as data with a fixed shape: unknown keys are dropped, colors must be hex colors, and stored pictures must be PNG, JPEG or WebP files (checked by their contents; SVG is converted to PNG in the browser before it is stored).
 - The ID in a picture is 32 random characters. Knowing it is not enough: opening layers also needs a login in the same tenant.
 

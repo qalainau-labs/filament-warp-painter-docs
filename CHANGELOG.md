@@ -2,7 +2,17 @@
 
 All notable changes to `qalainau/filament-warp-painter` are documented here.
 
-## [Unreleased]
+## [1.3.0] - 2026-12-25
+
+Run `php artisan filament:assets` after this update.
+
+### Changed
+
+- A picture over the limits (2,000 items, 2,000 characters in one text, 20,000 points in a line, 500 corners in a polygon) is now refused by the server instead of being saved with the rest cut off. The editor stops at these limits and says so.
+
+### Fixed
+
+- When a save or a template request never got a reply, the editor could not be closed or left. **Cancel** and `Esc` now stop waiting and return to the picture.
 
 ## [1.2.1] - 2026-12-13
 
