@@ -2,6 +2,21 @@
 
 All notable changes to `qalainau/filament-warp-painter` are documented here.
 
+## [Unreleased]
+
+## [1.4.0] - 2026-12-26
+
+Run `php artisan filament:assets` after this update.
+
+### Security
+
+- The painter now accepts only the pass it made itself for that field and person, so nobody can manage templates without the permission for it.
+- A signed-in user could delete the layers of a picture someone else drew. Saving a blurred picture now deletes only your own earlier layers; layers of other people can from then on be opened only by the person who drew them.
+
+### Changed
+
+- **Pages that were open during the update need a reload before the painter can open or save layers and templates.** The editor says so; the picture can still be added to the form without layers.
+
 ## [1.3.0] - 2026-12-25
 
 Run `php artisan filament:assets` after this update.

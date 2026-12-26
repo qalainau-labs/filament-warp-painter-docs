@@ -395,6 +395,8 @@ Only the editing data is removed, never an uploaded picture. A picture whose lay
 
 Add `'polygon'` and `'redact'` to `->tools([...])` to show **Shape: Rectangle / Polygon** in the Blur controls. Choose Polygon, click around the area to hide, then click the first corner, double-click or press Enter to close it. Backspace removes the last corner; Esc cancels. This choice applies to the next shape. Polygon blurs can be moved, but have no resize handles. On Done, they merge with everything underneath into a new picture, removing the original pixels, just like rectangular blurs.
 
+The layers from before the blur are deleted when they are yours. Layers a colleague made are not deleted: from then on only that colleague can open them, and everyone else gets the flat picture.
+
 
 ![The Blur tool: a mosaic over a number plate, with the choice of mosaic, blur or solid box](https://raw.githubusercontent.com/qalainau-labs/filament-warp-painter-docs/main/art/readme-blur.png)
 
