@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-painter` are documented here.
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-28
+
+### Fixed
+
+- On a storage disk with `'throw' => false` (Laravel's default), a picture that could not be saved was still used in a layer, so the layer lost its image. It now ends in an error.
+
 ## [1.4.0] - 2026-12-26
 
 Run `php artisan filament:assets` after this update.
