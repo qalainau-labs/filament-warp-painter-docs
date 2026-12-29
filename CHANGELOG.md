@@ -2,6 +2,14 @@
 
 All notable changes to `qalainau/filament-warp-painter` are documented here.
 
+## [1.5.1] - 2026-12-29
+
+Run `php artisan filament:assets` after this update.
+
+### Fixed
+
+- Creating a blurred area (rectangle or polygon) now keeps it at the top of the layer stack instead of dropping it below earlier drawings or to the bottom on a blank canvas, so the blur takes effect right away without moving the layer up.
+
 ## [1.5.0] - 2026-12-29
 
 Run `php artisan filament:assets` after this update.
