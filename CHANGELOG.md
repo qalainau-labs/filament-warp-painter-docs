@@ -2,6 +2,18 @@
 
 All notable changes to `qalainau/filament-warp-painter` are documented here.
 
+## [1.6.0] - 2026-12-29
+
+Run `php artisan filament:assets` after this update.
+
+### Added
+
+- **WebGL2 GPU shader develop pipeline** (`resources/js/core/webgl.js`, with automatic Canvas 2D fallback) executing white balance, tone/color grading, 6-band HSL mixer, dehaze, tone curves, vignette, sharpness, and tilt-shift blur in a single GPU pass.
+- **HSL Color Mixer** (`Red`, `Orange`, `Yellow`, `Green`, `Blue`, `Purple` hue/saturation/luminance bands), one-click **White Balance (`WB`) eyedropper**, and **Tilt-Shift focus blur** (`Linear` / `Radial`) inside the `adjust` tool.
+- **Cutout edge defringe** (background color spill removal) and true alpha-contour **Cutout drop shadow** (`S` / `M` / `L`) inside `Remove BG`.
+- **Device & Browser Mockup frames** (`macOS`, `Browser`, `Phone`) and **3D Perspective Tilt** (`-25°` to `+25°`) inside the `frame` tool.
+- Optional **Spot Healing Brush** (`heal` in `Painter::OPTIONAL_TOOLS`, shortcut `J`): drag over dust, wires, or blemishes to remove them automatically using surrounding pixels without picking a source.
+
 ## [1.5.1] - 2026-12-29
 
 Run `php artisan filament:assets` after this update.
