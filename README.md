@@ -214,10 +214,28 @@ The optional `adjust` tool is offered only when you list it:
 $painter->tools([...Painter::TOOLS, 'adjust']);
 ```
 
-Adjust changes brightness, contrast, colors or black and white for the selected image. Otherwise it uses the opened photo,
+Adjust changes brightness, contrast, colors, warmth or black and white (plus one-click Auto enhance) for the selected image. Otherwise it uses the opened photo,
 or the bottom image if there is no opened photo. Images locked by a template cannot be adjusted. Drawings on top keep their colors.
 The result is burned into the saved image. Fields that keep layers let you change or reset the adjustments when you reopen it.
-Moving the sliders can be a little slow on large photos.
+
+The optional `magnifier`, `spotlight`, `measure`, `eraser`, `frame`, `clone` and `stamp` tools are offered when you list them:
+
+```php
+$painter->tools([...Painter::TOOLS, 'magnifier', 'spotlight', 'measure', 'eraser', 'frame', 'clone', 'stamp'])
+    ->stamps(['APPROVED' => '#16a34a', 'REJECTED' => '#dc2626']);
+```
+
+- **Magnifier** places a circular zoom loupe (`2×`–`4×`). Drag the amber diamond handle to pick a different source area connected by a leader line.
+- **Spotlight** dims everything outside a rectangle or ellipse (with adjustable dimming and corner radius) to highlight a specific area.
+- **Measure** draws a dimension line with end ticks and a live distance badge (`px`, `mm`, `cm`, `m`, `in`, optional scale factor and custom label).
+- **Eraser** removes unlocked drawings as you drag over them, leaving locked items and the opened photo intact.
+- **Frame** adds non-destructive studio padding, rounded corners, elevation shadow, and backdrop gradients (`Sunset`, `Ocean`, `Aurora`, `Peach`, `Slate`, `Midnight`) or solid colors around the picture.
+- **Clone** paints non-destructive cloned pixels from an `Alt+Click` (or Pick source) target over blemishes or distractions with soft edges.
+- **Stamp** places crisp vector symbols (`✓`, `✗`, `⚠`, `★`, `♥`, pin) or tilted double-border rubber stamps (`APPROVED`, `REJECTED`, `DRAFT`, `CONFIDENTIAL`, or custom `->stamps()`).
+
+Smart guides and snapping align items to canvas edges, center and other layers while dragging (`->snap(false)` turns it off; hold `Alt` to bypass temporarily). Toggle the grid (`G`) or live pixel rulers (`Shift+R`). Drag the midpoint handle on any arrow to curve it, straighten tilted photos (`-45°` to `+45°`) or rectify angled documents with 4-corner **Perspective** deskew (offloaded to a Web Worker on high-res photos) inside Crop, shape tonal response with the interactive **Tone Curve**, **Dehaze**, **Vignette**, live RGB/luminance histograms, Highlights, Shadows, Sharpness, one-click **Remove BG** cutout (Edge flood-fill or All color key), Auto enhance, and `Document` / `Vivid` / `Warm` / `Cool` / `Mono` presets inside Adjust, clip images with **Shape masks** (`Rounded`, `Circle`, `Squircle`, `Star`, `Hexagon`), apply **Gradient fills** to shapes and **Gradient text** with drop shadow, letter spacing and line height, enable **Smart shape** on Pen to auto-convert rough strokes into clean lines/rectangles/ellipses, pick harmonious colors from the automatic **Photo palette**, group/ungroup objects (`Ctrl/Cmd+G` / `Shift+G`), fine-tune exact `X/Y/W/H/°` coordinates in the **Transform Inspector**, set layer **Blend modes** (`normal`, `multiply`, `screen`, `overlay`), double-click layer names to rename them, jump to any step in the **History timeline**, check readability with **Color-blindness vision preview**, navigate zoomed photos with the floating **Mini-Map**, drag the split-screen **Before/After** compare curtain, export PNG/JPEG/WebP at `0.5×`/`1×`/`2×` with live file-size estimation, or press `?` to view all keyboard shortcuts.
+
+Tiled diagonal watermarks can be added via `->watermark('CONFIDENTIAL — {user} {date}', opacity: 0.16, angle: -30, color: '#ffffff', clock: 'server')` or burned server-side with `Painter::watermarkFile($path, $text)`.
 
 Line widths and text sizes follow the size of the picture: **M** is a comfortable thickness on a 800 px screenshot and on a
 4000 px photo alike.
@@ -285,13 +303,20 @@ FileUpload::make('photo')->painter(fn (Painter $painter) => $painter
     ->stamp('{date} {user} {title}', position: 'bottom-right'));
 ```
 
-`stamp(text: '{date} {user}', position: 'bottom-right')` accepts strings or closures. Set `text` to `null` or an empty string to turn it off. Text is limited to 300 characters. The four positions are `top-left`, `top-right`, `bottom-left` and `bottom-right`; other values use `bottom-right`.
+`stamp(text: '{date} {user}', position: 'bottom-right', clock: 'browser')` accepts strings or closures. Set `text` to `null` or an empty string to turn it off. Text is limited to 300 characters. The four positions are `top-left`, `top-right`, `bottom-left` and `bottom-right`; other values use `bottom-right`. Pass `clock: 'server'` to stamp using the server's clock offset instead of the device's clock.
 
 - `{date}` is the time Done is pressed, in the panel's timezone, formatted as `YYYY-MM-DD HH:mm` (24 hours).
 - `{user}` is the logged-in user's Filament name, or empty when nobody is logged in.
 - Other names use the current `fields()` and `values()` values. Missing names become empty. Repeated spaces collapse and leading and trailing spaces are removed; line breaks are supported.
 
-With layers preserved, reopening and pressing Done redraws from the original picture and adds one stamp. With `reeditable(false)` or the flat output option, editing that same image again and pressing Done draws a new stamp over the old one already burned into it. The timestamp uses the browser's clock.
+The editor stamp is only applied when a photo is opened in the editor and Done is pressed — untouched uploads are not modified. To burn a stamp on the server for every uploaded photo (including photos never opened in the editor), call `Painter::stampFile()` with `Painter::formatStamp()`:
+
+```php
+$text = Painter::formatStamp('{date} {user} {order}', ['order' => $record->number]);
+Painter::stampFile(Storage::disk('public')->path($path), $text, 'bottom-right');
+```
+
+With layers preserved, reopening and pressing Done redraws from the original picture and adds one stamp. With `reeditable(false)` or the flat output option, editing that same image again and pressing Done draws a new stamp over the old one already burned into it.
 
 ### Logos and stamps
 
@@ -394,6 +419,8 @@ Only the editing data is removed, never an uploaded picture. A picture whose lay
 ## Hiding parts of a picture
 
 Add `'polygon'` and `'redact'` to `->tools([...])` to show **Shape: Rectangle / Polygon** in the Blur controls. Choose Polygon, click around the area to hide, then click the first corner, double-click or press Enter to close it. Backspace removes the last corner; Esc cancels. This choice applies to the next shape. Polygon blurs can be moved, but have no resize handles. On Done, they merge with everything underneath into a new picture, removing the original pixels, just like rectangular blurs.
+
+Use `->redactStyle('solid')` to change the default redaction mode per field (`'pixelate'` / `'mosaic'`, `'blur'`, or `'solid'`), and `->redactStyles(['solid'])` to restrict which modes are offered. Mosaic and blur strength can also be adjusted with the Strength slider.
 
 The layers from before the blur are deleted when they are yours. Layers a colleague made are not deleted: from then on only that colleague can open them, and everyone else gets the flat picture.
 

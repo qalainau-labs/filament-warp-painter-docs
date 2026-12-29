@@ -2,7 +2,37 @@
 
 All notable changes to `qalainau/filament-warp-painter` are documented here.
 
-## [Unreleased]
+## [1.5.0] - 2026-12-29
+
+Run `php artisan filament:assets` after this update.
+
+### Added
+
+- Optional `magnifier`, `spotlight`, `measure`, `eraser`, `frame`, `clone` and `stamp` tools (`->tools([...Painter::TOOLS, 'magnifier', 'spotlight', 'measure', 'eraser', 'frame', 'clone', 'stamp'])`): circular zoom loupe with draggable source point and zoom selector, surrounding dim spotlight (rectangle or ellipse with corner radius and dimming slider), dimension line with T-ticks and configurable units/scale/label (`px`, `mm`, `cm`, `m`, `in`), object eraser protecting locked layers and the base photo, non-destructive studio framing (backdrop gradients/colors, padding, rounded corners, and elevation shadow), non-destructive clone stamp / healing brush, and vector symbols plus tilted double-border rubber stamps (`->stamps(...)`).
+- Four-corner **Perspective** deskew mode inside Crop (`Perspective` button): drag four corners onto any tilted document, receipt, or whiteboard to rectify it cleanly via homography warp.
+- Real-time RGB/luminance **Histogram** sparkline plus **Highlights**, **Shadows**, and **Sharpness** sliders in the `adjust` tool (and sharpened `Document` scan preset).
+- **Tiled diagonal watermark** via `->watermark('CONFIDENTIAL — {user} {date}', opacity: 0.16, angle: -30, color: '#ffffff', clock: 'server')` and server-side `Painter::watermarkFile()`.
+- **Smart shape** auto-recognition toggle on the `pen` tool (converts rough hand-drawn lines, rectangles, and circles/ellipses into crisp vector shapes), **Blend modes** (`normal`, `multiply`, `screen`, `overlay`) on layers, double-click **Layer rename**, and an interactive **Mini-Map navigator** that appears automatically when zoomed in.
+- Interactive **Split-Screen Before/After Curtain** in Compare mode (drag the divider live across the photo), live pixel **Rulers** (`Shift+R` or top bar), and a **Pro Export dialog** (PNG / JPEG / WebP, quality slider, `0.5×` / `1×` / `2×` scale, and live estimated KB size).
+- Non-destructive **Remove BG** cutout in `adjust` (edge flood-fill for product photos or global color key for signatures/logos, with live tolerance slider and feathered edges) and automatic **Photo color palette** extraction in color swatches.
+- Optional `clone` (non-destructive clone stamp / healing brush with `Alt+Click` or Pick source and soft edges) and `stamp` (vector symbols ✓/✗/⚠/★/♥/pin plus customizable tilted double-border rubber stamps via `->stamps(...)`) tools.
+- **Object grouping** (`Ctrl/Cmd+G` / `Ctrl/Cmd+Shift+G`) and a **Precision Transform Inspector** (`X`, `Y`, `W`, `H`, `°`) in the Layers sidebar.
+- Interactive **Tone Curve** (monotone cubic spline 256-LUT), **Dehaze**, and **Vignette** sliders inside `adjust`.
+- **Image shape masks** (`Rounded`, `Circle`, `Squircle`, `Star`, `Hexagon`), **Gradient fills** on rectangles, ellipses, polygons and **Gradient text**, plus text **Drop shadow**, **Letter spacing**, and **Line height**.
+- Visual **History timeline** sidebar (jump to any editing step in one click), GPU-accelerated **Color-blindness vision preview** (`Protanopia`, `Deuteranopia`, `Tritanopia`, `Mono`), and inline **Web Worker** offloading for high-resolution perspective deskew.
+- Curved arrows: drag the midpoint handle on any arrow to curve it smoothly; drag it back near the straight line to snap straight.
+- Smart guides, snapping (`->snap(true)` by default; hold `Alt` while dragging to bypass), optional canvas grid (`->grid()`, `G` key toggle with grid snapping) and live coordinate/dimension HUD.
+- Crop Straighten slider (`-45°` to `+45°`) for leveling tilted photos, and group corner scaling handles when multiple items are selected.
+- Eyedropper color picker on color/fill strips, Before/After original comparison toggle, layer drag-and-drop reordering, object copy/paste (`Ctrl/Cmd+C` and `V`), bulk color and opacity editing when multiple items are selected, corner radius (`rx`) for rectangles, opacity for all drawing layers, adjustable blur/mosaic strength, one-click Copy PNG to clipboard / Download buttons, and `?` keyboard shortcut reference dialog.
+- Warmth slider, one-click Auto enhance (histogram stretch), and five filter presets (`Document` scan, `Vivid`, `Warm`, `Cool`, `Mono`) in the `adjust` tool.
+- `->redactStyle('solid')` and `->redactStyles(['solid'])` to set the default redaction mode and restrict allowed modes per field.
+- Server-side stamping helpers `Painter::stampFile()` and `Painter::formatStamp()`, plus `->stamp(..., clock: 'server')` for server-clock timestamps.
+- `window.WarpPainter.toScreen(x, y)` helper exposing canvas-to-viewport coordinate mapping for browser tests and automation.
+
+### Improved
+
+- High-performance rendering engine: 256-entry LUT and proxy preview for 60fps photo adjustments on 4096 px photos, offscreen static layer caching while dragging, viewport culling, cached text layout (`measureText`) and checkerboard patterns, AABB-accelerated hit testing, fast deep cloning, Ramer-Douglas-Peucker freehand point simplification, and parallel (4x) asset uploads.
+- The FilePond edit (pencil) button now uses translated accessible labels (`aria-label` / `title`) in all ten languages instead of English "edit".
 
 ## [1.4.1] - 2026-12-28
 
