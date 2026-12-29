@@ -2,6 +2,19 @@
 
 All notable changes to `qalainau/filament-warp-painter` are documented here.
 
+## [1.7.0] - 2026-12-29
+
+Run `php artisan filament:assets` after this update.
+
+### Added
+
+- **3D LUT color grading** (`.cube` file import + 6 built-in cinematic looks: `Cinema`, `Warm film`, `Classic chrome`, `Noir`, `Pastel`, `Cyber neon` with adjustable strength), **Split Toning** (separate highlight/shadow tint and balance), and deterministic **Film Grain** in the single-pass WebGL2 GPU develop shader (with Canvas 2D fallback).
+- **Local adjustment masks** (`Linear` and `Radial` gradients with spread, angle/position, invert, and local brightness/warmth/saturation/sharpness) inside `adjust`.
+- **Cutout refine mask brush** (`Restore` / `Erase` strokes with adjustable brush width and clear) inside `Remove BG` to touch up tricky edges non-destructively.
+- **Banner & thumbnail typography**: custom **Text Outline** (`tstroke` color + `tsw` thickness) on any text style and **Curved / Arch text** (`-100` to `+100`).
+- **SNS & EC studio framing**: one-click output aspect **Ratio presets** (`16:9`, `OGP`, `1:1`, `4:5`, `9:16`), multi-orb **Mesh Gradients**, and **Blurred photo backdrop** (`blur-bg`) inside `frame`.
+- **Outer Glow** (`glow` color + size), **5 additional blend modes** (`darken`, `lighten`, `soft-light`, `color-dodge`, `difference`), and **Copy/Paste look** plus **Save custom develop presets** inside `adjust`.
+
 ## [1.6.0] - 2026-12-29
 
 Run `php artisan filament:assets` after this update.
