@@ -2,6 +2,17 @@
 
 All notable changes to `qalainau/filament-warp-painter` are documented here.
 
+## [1.7.1] - 2026-12-30
+
+Run `php artisan filament:assets` after this update.
+
+### Fixed
+
+- The **Blurred photo** backdrop of a frame is now made from the picture after blurring or covering parts of it with the **Blur** tool. Pictures with both that were saved or downloaded with 1.7.0 should be made again from the original.
+- On a phone or a tablet (up to 1024px wide), the bar at the top no longer makes the editor wider than the screen, which put **Done** out of reach. The bar now wraps there.
+- On a phone, the picture is fitted again when the bar above it grows. Part of it could stay behind the tools at the bottom.
+- Saved develop presets and the copied look are now kept for each signed-in user and tenant. In 1.7.0 the next person on a shared computer could see their names. The ones saved with 1.7.0 are removed; save them again.
+
 ## [1.7.0] - 2026-12-29
 
 Run `php artisan filament:assets` after this update.
