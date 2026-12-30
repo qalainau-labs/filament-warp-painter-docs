@@ -2,6 +2,15 @@
 
 All notable changes to `qalainau/filament-warp-painter` are documented here.
 
+## [1.7.2] - 2026-12-30
+
+Run `php artisan filament:assets` after this update.
+
+### Fixed
+
+- Saving right after **Done** no longer saves the form without the picture. This happened only on a page whose form has no Filament save button, such as a page of your own with a plain submit button. Filament's save button already waited for the picture.
+- The picture you edited now stays in the field until the edited one has been uploaded. Before, when that upload failed, the field was left without the picture. The editor now stays open until the edited picture has taken its place. When that fails you can try again, and when you cancel or close the editor instead, the picture from before stays.
+
 ## [1.7.1] - 2026-12-30
 
 Run `php artisan filament:assets` after this update.
